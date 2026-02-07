@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Berita Pro - Game, Olahraga, Politik</title>
+    
+    <!-- Ikon Font -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <!-- CSS Internal -->
+    <style>
+        /* --- Variabel & Reset --- */
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --accent-color: #0d6efd;
+            --border-color: #dee2e6;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.16);
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-card: #2a2a2a;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --border-color: #444;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.4);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.5);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- Animasi --- */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        .fade-in-up { animation: fadeInUp 0.6s ease-out; }
+        .hidden { display: none !important; }
+
+        /* --- Skeleton Loader --- */
+        .skeleton-loader {
+            background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--border-color) 50%, var(--bg-secondary) 75%);
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite;
+            border-radius: 8px;
+        }
+
+        /* --- Header & Navigasi --- */
+        .header-main {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s;
+        }
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        .nav-menu a {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s;
+        }
+        .nav-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--accent-color);
+            transition: width 0.3s;
+        }
+        .nav-menu a:hover::after, .nav-menu a.active::after {
+            width: 100%;
+        }
+        .nav-menu a:hover, .nav-menu a.active {
+            color: var(--accent-color);
+        }
+        .nav-toggle { display: none; background: none; border: none; cursor: pointer; font-size: 1.5rem; color: var(--text-primary); }
+
+        /* --- Dark Mode Toggle --- */
+        .theme-toggle-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .theme-toggle {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background-color: #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .theme-toggle.active { background-color: var(--accent-color); }
+        .theme-toggle-ball {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+        .theme-toggle.active .theme-toggle-ball {
+            transform: translateX(30px);
+        }
+
+        /* --- View Container --- */
+        .view-container {
+            padding: 2rem 0;
+            min-height: 70vh;
+        }
+        .view-content {
+            display: none; /* Semua view tersembunyi secara default */
+        }
+        .view-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        /* --- Hero Section (Home) --- */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://picsum.photos/seed/hero-pro/1920/600.jpg');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            padding: 6rem 0;
+        }
+        .hero h1 { font-size: 3rem; margin-bottom: 1rem; }
+        .hero p { font-size: 1.2rem; max-width: 700px; margin: 0 auto; }
+
+        /* --- Card Component --- */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 2rem;
+        }
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-lg);
+        }
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+        .card:hover img { transform: scale(1.1); }
+        .card-body {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        .card-title a {
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+        .card-text { color: var(--text-secondary); flex-grow: 1; }
+        .card-meta { font-size: 0.9rem; color: var(--text-secondary); margin-top: 15px; }
+
+        /* --- Tabs (for Games) --- */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 2rem;
+            gap: 5px;
+        }
+        .tab-button {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s;
+        }
+        .tab-button.active {
+            color: var(--accent-color);
+        }
+        .tab-button::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--accent-color);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+        .tab-button.active::after {
+            transform: scaleX(1);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        /* --- Tables (for Standings & Leaderboard) --- */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        .data-table thead {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        .data-table th, .data-table td {
+            padding: 15px;
+            text-align: left;
+        }
+        .data-table tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s;
+        }
+        .data-table tbody tr:last-child { border-bottom: none; }
+        .data-table tbody tr:hover {
+            background-color: var(--bg-secondary);
+        }
+        
+        /* --- Button Ripple Effect --- */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--accent-color);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: background-color 0.3s;
+        }
+        .btn:hover { background-color: #0b5ed7; }
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: ripple 0.6s ease-out;
+        }
+
+        /* --- Footer --- */
+        .footer-main {
+            background-color: var(--bg-card);
+            color: var(--text-secondary);
+            padding: 3rem 0 1rem;
+            margin-top: 4rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .footer-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-bottom: 2rem; }
+        .footer-section h4 { color: var(--text-primary); margin-bottom: 1rem; }
+        .footer-section a { color: var(--text-secondary); text-decoration: none; transition: color 0.3s; }
+        .footer-section a:hover { color: var(--accent-color); }
+        .footer-bottom { text-align: center; padding-top: 1.5rem; border-top: 1px solid var(--border-color); font-size: 0.9rem; }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 768px) {
+            .nav-menu { position: absolute; top: 100%; left: 0; width: 100%; background-color: var(--bg-card); flex-direction: column; padding: 1rem 0; display: none; }
+            .nav-menu.active { display: flex; }
+            .nav-toggle { display: block; }
+            .hero h1 { font-size: 2rem; }
+            .tabs { overflow-x: auto; }
+            .data-table { font-size: 0.9rem; }
+            .data-table th, .data-table td { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header-main">
+        <div class="container header-content">
+            <a href="#" class="logo">JKPTinfo</a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="#" class="nav-link active" data-view="home">Beranda</a></li>
+                    <li><a href="#" class="nav-link" data-view="games">Game</a></li>
+                    <li><a href="#" class="nav-link" data-view="sports">Olahraga</a></li>
+                    <li><a href="#" class="nav-link" data-view="politics">Politik</a></li>
+                    <li>
+                        <div class="theme-toggle-wrapper">
+                            <i class="fas fa-sun"></i>
+                            <div class="theme-toggle" id="themeToggle">
+                                <div class="theme-toggle-ball"></div>
+                            </div>
+                            <i class="fas fa-moon"></i>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+            <button class="nav-toggle" id="navToggle"><i class="fas fa-bars"></i></button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="view-container">
+        
+        <!-- HOME VIEW -->
+        <div id="view-home" class="view-content active">
+            <section class="hero">
+                <div class="container">
+                    <h1 class="fade-in-up">Portal Berita Terdepan</h1>
+                    <p class="fade-in-up">Update terkini dari dunia Game, Olahraga, dan Politik. Semua dalam satu genggaman.</p>
+                </div>
+            </section>
+            <div class="container">
+                <h2 class="section-title">Berita Pilihan</h2>
+                <div class="card-grid" id="homeNewsGrid">
+                    <!-- Akan diisi oleh JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- GAMES VIEW -->
+        <div id="view-games" class="view-content">
+            <div class="container">
+                <h1 class="section-title">Dunia Games</h1>
+                <div class="tabs">
+                    <button class="tab-button active" data-tab="ff">Free Fire</button>
+                    <button class="tab-button" data-tab="ml">Mobile Legends</button>
+                    <button class="tab-button" data-tab="pubg">PUBG Mobile</button>
+                </div>
+
+                <!-- Free Fire Tab -->
+                <div id="ff-tab" class="tab-content active">
+                    <h3>Update Terbaru</h3>
+                    <div class="card-grid" id="ff-news-grid"></div>
+                    <h3>Peringkat Global</h3>
+                    <table class="data-table">
+                        <thead><tr><th>Rank</th><th>Pemain</th><th>Server</th><th>Poin</th></tr></thead>
+                        <tbody id="ff-leaderboard"></tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile Legends Tab -->
+                <div id="ml-tab" class="tab-content">
+                    <h3>Update Terbaru</h3>
+                    <div class="card-grid" id="ml-news-grid"></div>
+                    <h3>Peringkat Global</h3>
+                    <table class="data-table">
+                        <thead><tr><th>Rank</th><th>Pemain</th><th>Server</th><th>Poin</th></tr></thead>
+                        <tbody id="ml-leaderboard"></tbody>
+                    </table>
+                </div>
+
+                <!-- PUBG Tab -->
+                <div id="pubg-tab" class="tab-content">
+                    <h3>Update Terbaru</h3>
+                    <div class="card-grid" id="pubg-news-grid"></div>
+                    <h3>Peringkat Global</h3>
+                    <table class="data-table">
+                        <thead><tr><th>Rank</th><th>Pemain</th><th>Server</th><th>Poin</th></tr></thead>
+                        <tbody id="pubg-leaderboard"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SPORTS VIEW -->
+        <div id="view-sports" class="view-content">
+            <div class="container">
+                <h1 class="section-title">Arena Olahraga</h1>
+                
+                <h2>Skor Terkini</h2>
+                <div class="card-grid" id="scores-grid"></div>
+
+                <h2>Klasemen Liga Inggris</h2>
+                <table class="data-table">
+                    <thead><tr><th>#</th><th>Tim</th><th>M</th><th>M</th><th>S</th><th>K</th><th>Poin</th></tr></thead>
+                    <tbody id="standings-table"></tbody>
+                </table>
+
+                <h2>Rumor Transfer</h2>
+                <div class="card-grid" id="transfers-grid"></div>
+            </div>
+        </div>
+
+        <!-- POLITICS VIEW -->
+        <div id="view-politics" class="view-content">
+            <div class="container">
+                <h1 class="section-title">Politik & Pemerintahan</h1>
+                <div class="card-grid" id="politics-grid">
+                    <!-- Akan diisi oleh JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-main">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Tentang PortalPro</h4>
+                    <p>Sumber informasi terintegrasi untuk generasi modern yang membutuhkan kecepatan, akurasi, dan kedalaman.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Kategori</h4>
+                    <p><a href="#">Game</a></p>
+                    <p><a href="#">Olahraga</a></p>
+                    <p><a href="#">Politik</a></p>
+                </div>
+                <div class="footer-section">
+                    <h4>Ikuti Kami</h4>
+                    <a href="#"><i class="fab fa-facebook fa-2x"></i></a>
+                    <a href="#"><i class="fab fa-twitter fa-2x"></i></a>
+                    <a href="#"><i class="fab fa-instagram fa-2x"></i></a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 PortalPro. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Internal -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- DATA SIMULASI ---
+            const allData = {
+                home: [
+                    { title: "Update Baru ML: Hero 'X' Resmi Dirilis!", summary: "Moonton akhirnya merilis hero tanker/mage yang sangat dinantikan...", category: "Game", img: "https://picsum.photos/seed/ml-hero/400/250.jpg" },
+                    { title: "Drama Transfer: Bintang Top Pindah ke Klub Rival", summary: "Dalam kejutan mengejutkan, striker andalan resmi pindah ke rival abadi...", category: "Olahraga", img: "https://picsum.photos/seed/transfer1/400/250.jpg" },
+                    { title: "RUU Kesehatan Digital Disahkan, Ini Dampaknya", summary: "Pemerintah mengesahkan regulasi baru untuk mempercepat transformasi digital di sektor kesehatan...", category: "Politik", img: "https://picsum.photos/seed/uu-kesehatan/400/250.jpg" },
+                ],
+                games: {
+                    ff: {
+                        news: [
+                            { title: "Event Booyah Day 2024 Hadir dengan Banyak Hadiah", summary: "Garena umumkan event Booyah Day tahun ini dengan kolaborasi spesial...", img: "https://picsum.photos/seed/ff-event/400/250.jpg" },
+                            { title: "Bundel Senjata 'Phoenix' Kembali, Wajib Beli!", summary: "Bundel senjata legendaris kembali hadir untuk waktu terbatas di store...", img: "https://picsum.photos/seed/ff-bundle/400/250.jpg" },
+                        ],
+                        leaderboard: [
+                            { rank: 1, player: "TsuKy", server: "Asia", points: 28940 },
+                            { rank: 2, player: "Raistar", server: "Asia", points: 28150 },
+                            { rank: 3, player: "SULTAN PROSLO", server: "Asia", points: 27500 },
+                            { rank: 4, player: "Rashid", server: "EMEA", points: 26980 },
+                            { rank: 5, player: "Nayeem", server: "CSA", points: 26500 },
+                        ]
+                    },
+                    ml: {
+                        news: [
+                            { title: "Patch 1.8.50: Revamp Item dan Nerf Hero Meta", summary: "Moonton membawa perubahan besar pada item defense dan menurunkan kekuatan beberapa hero meta...", img: "https://picsum.photos/seed/ml-patch/400/250.jpg" },
+                            { title: "M2 World Championship 2024 Diumumkan", summary: "Turnamen paling bergengsi di Mobile Legends akan diadakan di Jakarta, Indonesia...", img: "https://picsum.photos/seed/ml-m2/400/250.jpg" },
+                        ],
+                        leaderboard: [
+                            { rank: 1, player: "ONIC Sanz", server: "ID", points: 32100 },
+                            { rank: 2, player: "RRQ Lemon", server: "ID", points: 31800 },
+                            { rank: 3, player: "EVOS Notch", server: "ID", points: 31500 },
+                            { rank: 4, player: "Bren Chuuu", server: "PH", points: 31200 },
+                            { rank: 5, player: "Blacklist OhMyV33nus", server: "PH", points: 31000 },
+                        ]
+                    },
+                    pubg: {
+                        news: [
+                            { title: "Peta Baru 'Savage' Akan Segera Hadir", summary: "Tencent mengonfirmasi peta baru dengan tema hutan tropis yang akan dirilis musim depan...", img: "https://picsum.photos/seed/pubg-map/400/250.jpg" },
+                            { title: "Mode 'Zombie Survival' Kembali di Mode Arcade", summary: "Mode favorit pemain kembali untuk waktu terbatas dengan mekanisme baru yang lebih seru...", img: "https://picsum.photos/seed/pubg-zombie/400/250.jpg" },
+                        ],
+                        leaderboard: [
+                            { rank: 1, player: "XQF Paraboy", server: "CN", points: 35200 },
+                            { rank: 2, player: "Order33", server: "KRJP", points: 34800 },
+                            { rank: 3, player: "Loki", server: "NA", points: 34500 },
+                            { rank: 4, player: "S2g Pen", server: "KRJP", points: 34200 },
+                            { rank: 5, player: "Inonix", server: "ID", points: 34000 },
+                        ]
+                    },
+                },
+                sports: {
+                    scores: [
+                        { home: "Manchester City", away: "Liverpool", score: "2 - 1", status: "FT" },
+                        { home: "Real Madrid", away: "Barcelona", score: "1 - 1", status: "FT" },
+                        { home: "Juventus", away: "AC Milan", score: "0 - 0", status: "45'" },
+                    ],
+                    standings: [
+                        { pos: 1, team: "Manchester City", played: 15, won: 12, drawn: 2, lost: 1, points: 38 },
+                        { pos: 2, team: "Liverpool", played: 15, won: 11, drawn: 3, lost: 1, points: 36 },
+                        { pos: 3, team: "Arsenal", played: 15, won: 10, drawn: 3, lost: 2, points: 33 },
+                        { pos: 4, team: "Chelsea", played: 15, won: 9, drawn: 4, lost: 2, points: 31 },
+                        { pos: 5, team: "Tottenham", played: 15, won: 8, drawn: 4, lost: 3, points: 28 },
+                    ],
+                    transfers: [
+                        { player: "Kylian Mbappé", from: "PSG", to: "Real Madrid", fee: "€180M" },
+                        { player: "Jude Bellingham", from: "Borussia Dortmund", to: "Manchester City", fee: "€120M" },
+                        { player: "Victor Osimhen", from: "Napoli", to: "Chelsea", fee: "€100M" },
+                    ]
+                },
+                politics: [
+                    { title: "Presiden Tandatangani Perpres tentang Ekonomi Hijau", summary: "Langkah strategis untuk mencapai target Net Zero Emission 2060...", img: "https://picsum.photos/seed/perpres-hijau/400/250.jpg" },
+                    { title: "Debat Capres 2024 Fokus pada Isu Ekonomi dan Digital", summary: "KPU merilis format debat yang akan lebih interaktif dan berfokus pada solusi...", img: "https://picsum.photos/seed/debat-capres/400/250.jpg" },
+                    { title: "Kerja Sama ASEAN untuk Stabilitas Kawasan", summary: "Menteri Luar Negeri negara-negara ASEAN bertemu untuk membahas isu keamanan...", img: "https://picsum.photos/seed/asean-meeting/400/250.jpg" },
+                ]
+            };
+
+            // --- ELEMEN DOM ---
+            const navLinks = document.querySelectorAll('.nav-link');
+            const views = document.querySelectorAll('.view-content');
+            const themeToggle = document.getElementById('themeToggle');
+            const navToggle = document.getElementById('navToggle');
+            const navMenu = document.querySelector('.nav-menu');
+
+            // --- FUNGSI RENDER ---
+            function renderCard(container, items) {
+                container.innerHTML = items.map(item => `
+                    <div class="card fade-in-up">
+                        <img src="${item.img}" alt="${item.title}">
+                        <div class="card-body">
+                            <h3 class="card-title">${item.title}</h3>
+                            <p class="card-text">${item.summary}</p>
+                            <div class="card-meta">${item.category || 'Olahraga'} • 2 jam lalu</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            function renderLeaderboard(tableId, data) {
+                const tableBody = document.getElementById(tableId);
+                tableBody.innerHTML = data.map(item => `
+                    <tr><td>${item.rank}</td><td>${item.player}</td><td>${item.server}</td><td>${item.points}</td></tr>
+                `).join('');
+            }
+
+            function renderStandings() {
+                const tableBody = document.getElementById('standings-table');
+                tableBody.innerHTML = allData.sports.standings.map(item => `
+                    <tr><td>${item.pos}</td><td>${item.team}</td><td>${item.played}</td><td>${item.won}</td><td>${item.drawn}</td><td>${item.lost}</td><td><strong>${item.points}</strong></td></tr>
+                `).join('');
+            }
+
+            // --- VIEW MANAGEMENT ---
+            function showView(viewId) {
+                views.forEach(view => view.classList.remove('active'));
+                navLinks.forEach(link => link.classList.remove('active'));
+                
+                document.getElementById(`view-${viewId}`).classList.add('active');
+                document.querySelector(`[data-view="${viewId}"]`).classList.add('active');
+                
+                // Render konten spesifik view
+                if (viewId === 'home') renderCard(document.getElementById('homeNewsGrid'), allData.home);
+                if (viewId === 'sports') {
+                    renderCard(document.getElementById('scores-grid'), allData.sports.scores.map(s => ({...s, title: `${s.home} vs ${s.away}`, summary: `Skor: ${s.score} (${s.status})`, img: `https://picsum.photos/seed/${s.home}-vs-${s.away}/400/250.jpg`})));
+                    renderStandings();
+                    renderCard(document.getElementById('transfers-grid'), allData.sports.transfers.map(t => ({...t, title: `${t.player} Pindah Klub`, summary: `Dari ${t.from} ke ${t.to} dengan fee ${t.fee}`, img: `https://picsum.photos/seed/${t.player}/400/250.jpg`})));
+                }
+                if (viewId === 'politics') renderCard(document.getElementById('politics-grid'), allData.politics);
+            }
+
+            // --- EVENT LISTENERS ---
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const viewId = link.dataset.view;
+                    showView(viewId);
+                    navMenu.classList.remove('active'); // Tutup menu mobile
+                });
+            });
+
+            // Tab Logic for Games
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetTab = button.dataset.tab;
+                    
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    button.classList.add('active');
+                    document.getElementById(`${targetTab}-tab`).classList.add('active');
+                });
+            });
+
+            // Dark Mode Toggle
+            themeToggle.addEventListener('click', () => {
+                document.body.setAttribute('data-theme', document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+                themeToggle.classList.toggle('active');
+                localStorage.setItem('theme', document.body.getAttribute('data-theme'));
+            });
+
+            // Mobile Menu Toggle
+            navToggle.addEventListener('click', () => {
+                navMenu.classList.toggle('active');
+            });
+
+            // Ripple Effect for Buttons
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('btn')) {
+                    const button = e.target;
+                    const ripple = document.createElement('span');
+                    ripple.classList.add('ripple');
+                    const rect = button.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    button.appendChild(ripple);
+                    setTimeout(() => ripple.remove(), 600);
+                }
+            });
+
+            // --- INITIALIZATION ---
+            // Load theme from localStorage
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            if (savedTheme === 'dark') themeToggle.classList.add('active');
+
+            // Render initial data for all tabs to avoid empty state on first click
+            renderCard(document.getElementById('ff-news-grid'), allData.games.ff.news);
+            renderLeaderboard('ff-leaderboard', allData.games.ff.leaderboard);
+            renderCard(document.getElementById('ml-news-grid'), allData.games.ml.news);
+            renderLeaderboard('ml-leaderboard', allData.games.ml.leaderboard);
+            renderCard(document.getElementById('pubg-news-grid'), allData.games.pubg.news);
+            renderLeaderboard('pubg-leaderboard', allData.games.pubg.leaderboard);
+            
+            // Show initial view
+            showView('home');
+        });
+    </script>
+</body>
+</html>
